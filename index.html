@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI .COM Domain Generator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .link-btn {
+      width: auto;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.2rem 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .link-btn:hover {
+      background: transparent;
+      color: var(--text);
+    }
+
+    .domain-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    #domain-output {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      word-break: break-all;
+    }
+
+    #copy-btn {
+      width: auto;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      background: var(--border);
+    }
+
+    #copy-btn:hover {
+      background: #475569;
+    }
+
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .history span {
+      font-size: 0.8rem;
+      background: var(--bg);
+      color: var(--muted);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .followup {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .followup button {
+      width: auto;
+      padding: 0 1.1rem;
+      white-space: nowrap;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.9rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status.error {
+      border-color: var(--error);
+      color: var(--error);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>AI Domain Finder</h1>
+      <p>Generates brandable <strong>.com</strong> names and verifies real-time WHOIS availability.</p>
+    </header>
+
+    <form id="generate-form" class="card">
+      <div class="field">
+        <label for="business-domain">Business Industry / Niche</label>
+        <input
+          type="text"
+          id="business-domain"
+          placeholder="e.g., AI SaaS, Specialty Coffee, Fintech"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="context">Style & Naming Preferences</label>
+        <input
+          type="text"
+          id="context"
+          placeholder="e.g., Short, 2 syllables, modern, techy"
+          required
+        />
+      </div>
+
+      <button type="submit" id="generate-btn">Find Available .COM</button>
+    </form>
+
+    <section id="result-section" class="card hidden">
+      <div class="result-header">
+        <span class="badge">Available</span>
+        <button type="button" id="reset-btn" class="link-btn">New Search</button>
+      </div>
+
+      <div class="domain-box">
+        <span id="domain-output">example.com</span>
+        <button type="button" id="copy-btn">Copy</button>
+      </div>
+
+      <div id="history" class="history"></div>
+
+      <form id="followup-form" class="followup">
+        <input
+          type="text"
+          id="followup-input"
+          placeholder="Refine it (e.g., 'Make it shorter' or 'Try another one')"
+          required
+        />
+        <button type="submit" id="followup-btn">Refine</button>
+      </form>
+    </section>
+
+    <div id="status-msg" class="status hidden"></div>
+  </main>
+
+  <script>
+    let currentThreadId = null;
+    let generatedHistory = [];
+
+    const generateForm = document.getElementById("generate-form");
+    const followupForm = document.getElementById("followup-form");
+    const resultSection = document.getElementById("result-section");
+    const domainOutput = document.getElementById("domain-output");
+    const historyContainer = document.getElementById("history");
+    const statusMsg = document.getElementById("status-msg");
+    const generateBtn = document.getElementById("generate-btn");
+    const followupBtn = document.getElementById("followup-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function setStatus(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.classList.toggle("error", isError);
+      statusMsg.classList.remove("hidden");
+    }
+
+    function clearStatus() {
+      statusMsg.classList.add("hidden");
+    }
+
+    function renderResult(domain) {
+      domainOutput.textContent = domain;
+      if (!generatedHistory.includes(domain)) {
+        generatedHistory.push(domain);
+      }
+
+      historyContainer.innerHTML = generatedHistory
+        .slice(0, -1)
+        .map((d) => `<span>${d}</span>`)
+        .join("");
+
+      resultSection.classList.remove("hidden");
+    }
+
+    generateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const businessDomain = document.getElementById("business-domain").value.trim();
+      const context = document.getElementById("context").value.trim();
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Checking WHOIS...";
+      setStatus("Brainstorming names and verifying .com availability...");
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            business_domain: businessDomain,
+            context: context,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        currentThreadId = data.thread_id;
+        generatedHistory = [];
+        renderResult(data.domain);
+        clearStatus();
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Find Available .COM";
+      }
+    });
+
+    followupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("followup-input");
+      const message = input.value.trim();
+      if (!message || !currentThreadId) return;
+
+      followupBtn.disabled = true;
+      followupBtn.textContent = "Checking...";
+      setStatus("Generating refined domain and checking WHOIS...");
+
+      try {
+        const res = await fetch("/api/followup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            thread_id: currentThreadId,
+            message: message,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Follow-up failed");
+
+        renderResult(data.domain);
+        input.value = "";
+        clearStatus();
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        followupBtn.disabled = false;
+        followupBtn.textContent = "Refine";
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(domainOutput.textContent);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      currentThreadId = null;
+      generatedHistory = [];
+      resultSection.classList.add("hidden");
+      generateForm.reset();
+      clearStatus();
+    });
+  </script>
+</body>
+</html>
