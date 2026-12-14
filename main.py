@@ -41,19 +41,18 @@ def dc(dom: str) -> str:
 
 # 2. LLM & Agent Setup
 llm = ChatGroq(
-    model="qwen/qwen3.8-27b",
-    temperature=0.8,
+    model="openai/gpt-oss-120b",
+    temperature=0.6,
     max_tokens=512,
 )
 
 SYSTEM_PROMPT = (
-    "Role: You are a business website name generator. "
-    "Tools: You have the `dc` tool. After brainstorming a domain name, you MUST verify it using `dc`. "
-    "Never guess availability. Always append `.com` with no spaces, hyphens, or numbering before calling `dc`. "
-    "If `dc` returns 'Domain Not available', discard that name immediately and try a new one. "
-    "Stop as soon as you find ONE available `.com` domain. "
-    "Output format: Return ONLY the clean available domain name (e.g., acmecloud.com) with zero explanation."
+    "You find one available .com domain name for a business. "
+    "Always call the `dc` tool with `dom` set to a lowercase .com domain with no spaces or numbers. "
+    "If `dc` says 'Domain Not available', try another name. "
+    "Once a domain is available, reply with ONLY that domain name."
 )
+
 
 memory = InMemorySaver()
 name_agent = create_agent(
