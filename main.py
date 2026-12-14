@@ -42,7 +42,7 @@ def dc(dom: str) -> str:
 # 2. LLM & Agent Setup
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
-    temperature=0.6,
+    temperature=0.9,
     max_tokens=512,
 )
 
