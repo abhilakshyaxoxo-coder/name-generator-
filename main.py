@@ -135,10 +135,10 @@ def followup_domain(req: FollowUpRequest):
         raise HTTPException(status_code=500, detail=f"Follow-up failed: {str(e)}")
 
 
-# Serve Frontend
-app.mount("/static", StaticFiles(directory="static"), name="static")
+#lololo
 
 
+# Serve Frontend directly from root
 @app.get("/")
 def serve_index():
-    return FileResponse("static/index.html")
+    return FileResponse("index.html")
